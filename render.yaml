@@ -5,7 +5,11 @@ databases:
     plan: free
 
 services:
-  # ── Backend (Django/Daphne) ───────────────────────────────────────────────
+  - type: redis
+    name: facetrack-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+
   - type: web
     name: facetrack-backend
     runtime: python
@@ -15,6 +19,8 @@ services:
     startCommand: daphne -b 0.0.0.0 -p $PORT core.asgi:application
     healthCheckPath: /health/
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
@@ -34,16 +40,7 @@ services:
         value: https://facetrack-frontend.onrender.com
       - key: DEVICE_API_KEY
         generateValue: true
-      - key: PYTHON_VERSION
-        value: "3.12.0"
 
-  # ── Redis (WebSocket channel layer) ──────────────────────────────────────
-  - type: redis
-    name: facetrack-redis
-    plan: free
-    maxmemoryPolicy: noeviction
-
-  # ── Frontend (React static site) ─────────────────────────────────────────
   - type: web
     name: facetrack-frontend
     runtime: static
